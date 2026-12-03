@@ -98,6 +98,9 @@ textarea.ohs-input { height: auto; padding: 9px 12px; resize: vertical; }
 .ohs-item { display: flex; align-items: center; gap: 6px; }
 .ohs-x { flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; color: rgba(var(--ohs-ink), .45); font-size: 20px; cursor: pointer; }
 .ohs-add, .ohs-btn { align-self: flex-start; padding: 7px 14px; border: 1px solid rgba(var(--ohs-ink), .16); border-radius: 9px; background: rgba(255,255,255,.7); cursor: pointer; font-size: 14px; }
+/* \u300C\u6DFB\u52A0\u300D\u300C\u5F55\u4E00\u5957\u300D\u9000\u5230\u6B21\u8981\u5C42\u7EA7\uFF1A\u53EA\u662F\u4E00\u884C\u6DE1\u5B57 / add buttons step back: just a faint line of text */
+.ohs .ohs-add { padding: 6px 2px; border: 0; border-radius: 6px; background: none; font-size: 13px; color: rgba(var(--ohs-ink), .32); }
+.ohs .ohs-add::before { content: "+ "; }
 .ohs-btn.danger { color: #b5483f; }
 .ohs-btn:disabled { opacity: .45; cursor: default; }
 .ohs-actions { display: flex; flex-wrap: wrap; gap: 8px; }
