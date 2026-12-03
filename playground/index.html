@@ -13,13 +13,17 @@
 <style>
   /* 浅色「雾蓝」/ light: misty blue */
   :root { color-scheme: light; --paper: #e7edf3; --ink: #26324a; --dot: rgba(50, 80, 120, .13); --tag: rgba(120, 155, 200, .35); --tagink: #2f4f7a;
-    --soft: #6a82a3; --rule: rgba(60, 90, 140, .3); --caret: #4a78b8; --muted: rgba(38, 50, 74, .42); --sheet: #eef2f6; --accent: #b9cde6; --accentink: #1f3a5f; }
+    --soft: #6a82a3; --rule: rgba(60, 90, 140, .3); --caret: #4a78b8; --muted: rgba(38, 50, 74, .42); --sheet: #eef2f6; --accent: #b9cde6; --accentink: #1f3a5f;
+    --ink-rgb: 38, 50, 74; --card: rgba(255, 255, 255, .62); --control: rgba(255, 255, 255, .7); --on: #fff; }
   /* 深色「夜读」/ dark: night reading */
   :root[data-theme="dark"] { color-scheme: dark; --paper: #22201d; --ink: #ebe3d4; --dot: rgba(255, 240, 210, .09); --tag: rgba(214, 160, 110, .22); --tagink: #e8b98a;
-      --soft: #b09a80; --rule: rgba(235, 220, 200, .22); --caret: #e8a060; --muted: rgba(235, 227, 212, .4); --sheet: #2a2724; --accent: #e8b98a; --accentink: #2a2016; }
-  [data-theme="dark"] dialog onehand-settings, [data-theme="dark"] .ohs-sheet { --ohs-bg: #2a2724; --ohs-card: rgba(255, 255, 255, .06); --ohs-ink: 235, 227, 212; }
-  [data-theme="dark"] .ohs-seg button.on { background: rgba(255, 255, 255, .16) !important; }
-  [data-theme="dark"] :is(.ohs-input, .ohs-btn, .ohs-rec) { background: rgba(255, 255, 255, .06) !important; }
+      --soft: #b09a80; --rule: rgba(235, 220, 200, .22); --caret: #e8a060; --muted: rgba(235, 227, 212, .4); --sheet: #2a2724; --accent: #e8b98a; --accentink: #2a2016;
+    --ink-rgb: 235, 227, 212; --card: rgba(255, 255, 255, .06); --control: rgba(255, 255, 255, .06); --on: rgba(255, 255, 255, .16); }
+  /* 键盘、设置页、录制面板、量拇指全都接上页面配色 / keyboard, settings, recorder and thumb guide all take the page palette */
+  onehand-keyboard, onehand-settings, .ohs-sheet, .oh-thumb {
+    --oh-accent: var(--accent); --oh-accent-ink: var(--accentink); --oh-hi: #cfdcee;
+    --ohs-bg: var(--sheet); --ohs-ink: var(--ink-rgb); --ohs-accent: var(--caret); --ohs-card: var(--card); --ohs-control: var(--control); --ohs-on: var(--on);
+  }
   html, body { height: 100%; margin: 0; }
   body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; color: var(--ink);
     background: var(--paper) radial-gradient(var(--dot) 1px, transparent 1.2px) 0 0 / 22px 22px;
@@ -47,8 +51,6 @@
   dialog .head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; background: inherit; }
   dialog .head b { font-size: 17px; font-weight: 600; }
   dialog .head button { height: 34px; padding: 0 14px; border: 0; border-radius: 17px; background: var(--accent); color: var(--accentink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-  /* 设置页和定向录制面板跟着页面配色 / settings and the recorder sheet follow the page palette */
-  dialog onehand-settings, .ohs-sheet { --ohs-bg: var(--sheet); --ohs-ink: 38, 50, 74; --ohs-accent: var(--caret); }
   dialog onehand-settings { padding: 0 14px calc(env(safe-area-inset-bottom, 0px) + 24px); }
 </style>
 </head>

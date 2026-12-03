@@ -137,17 +137,25 @@ settings.importCode(text);  // 导入
 
 ## 换颜色
 
-在你的页面里覆盖 CSS 变量：
+在你的页面里覆盖 CSS 变量。四个选择器要一起写，因为录制面板（`.ohs-sheet`）和量拇指引导（`.oh-thumb`）是挂在 body 上的：
 
 ```css
-onehand-settings, .ohs-sheet {
-  --ohs-bg: #fff;           /* 设置页底色 */
+onehand-keyboard, onehand-settings, .ohs-sheet, .oh-thumb {
+  --ohs-bg: #fff;           /* 设置页、录制面板、量拇指引导的底色 */
   --ohs-card: #f4f4f4;      /* 分组卡片 */
   --ohs-ink: 30, 30, 30;    /* 文字颜色，写 RGB 三个数 */
-  --ohs-accent: #d9822b;    /* 定向录制里点亮的字 */
+  --ohs-accent: #d9822b;    /* 开关、滑块、量拇指的线、定向录制里点亮的字 */
+  --ohs-control: #fff;      /* 输入框、按钮底色 */
+  --ohs-on: #fff;           /* 分段按钮选中的底色 */
+  --oh-accent: #ffd27a;     /* 拖动摆放的边框、「摆好了」按钮 */
+  --oh-accent-ink: #3b332d; /* 「摆好了」按钮上的字 */
+  --oh-hi: #f6dfcc;         /* 键盘上选中、按下的高亮（浅色键盘） */
+  --oh-hi-dark: #8a6a4e;    /* 同上（深色键盘） */
+  --oh-font: "PingFang SC", sans-serif;
 }
-onehand-keyboard { --oh-accent: #ffd27a; --oh-font: "PingFang SC", sans-serif; }
 ```
+
+深浅色切换时换掉这些变量的值就行，可以参考 [`playground/index.html`](playground/index.html)。
 
 键盘本身的键色分浅色和深色两套，在 `src/core/core.js` 顶部的 `LIGHT` 和 `DARK` 里。
 

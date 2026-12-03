@@ -35,8 +35,10 @@ function applyLook() {
   const c = dark ? DARK : LIGHT;
   glass = dark ? new Map(Object.entries(GLASS_ALPHA).map(([k, a]) => [c[k], [k === "shade" ? "#000000" : "#ffffff", a]])) : null;
   panel.classList.toggle("oh-glass", Boolean(dark));
-  G = c.fn; BASE = c.base; FIRST = c.first; KEY = c.key; INK = c.ink; SHADE = c.shade; ON = c.on; DEEP = c.deep;
-  for (const [k, v] of Object.entries(c)) root.style.setProperty("--oh-" + k, v);
+  // 选中、按下的高亮色可以由宿主用 --oh-hi / --oh-hi-dark 换掉 / hosts can recolour the highlight with --oh-hi / --oh-hi-dark
+  const hi = getComputedStyle(root).getPropertyValue(dark ? "--oh-hi-dark" : "--oh-hi").trim();
+  G = c.fn; BASE = c.base; FIRST = c.first; KEY = c.key; INK = c.ink; SHADE = c.shade; ON = hi || c.on; DEEP = c.deep;
+  for (const [k, v] of Object.entries({ ...c, on: ON })) root.style.setProperty("--oh-" + k, v);
   render();
 }
 // 手势区 2 空着的那个顶角：右手在左上，左手在右上
@@ -689,7 +691,7 @@ on(thumb, "pointerdown", e => { if (!tm || e.target === tClose) return; tm.cur =
 on(thumb, "pointermove", e => {
   if (!tm || !tm.cur) return; tm.cur.push([e.clientX, e.clientY]);
   let l = tSvg.querySelector("#a" + tm.step);
-  if (!l) { l = document.createElementNS("http://www.w3.org/2000/svg", "polyline"); l.id = "a" + tm.step; l.setAttribute("fill", "none"); l.setAttribute("stroke", tm.step ? "#7f8fc4" : "#d08a55"); l.setAttribute("stroke-width", "8"); l.setAttribute("stroke-linecap", "round"); tSvg.append(l); }
+  if (!l) { l = document.createElementNS("http://www.w3.org/2000/svg", "polyline"); l.id = "a" + tm.step; l.setAttribute("fill", "none"); l.setAttribute("stroke-width", "8"); l.setAttribute("stroke-linecap", "round"); tSvg.append(l); }
   l.setAttribute("points", tm.cur.map(p => p.join(",")).join(" "));
 });
 on(thumb, "pointerup", () => {

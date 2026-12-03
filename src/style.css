@@ -2,12 +2,16 @@
    改颜色：在宿主页面覆盖下面这些 CSS 变量。
    Theming: override these custom properties from the host page. */
 onehand-keyboard, onehand-settings, .ohs-sheet, .oh-thumb {
-  --oh-accent: #f2c6a0;          /* 拖动摆放的边框、按钮 / adjust outline, buttons */
+  --oh-accent: #f2c6a0;          /* 拖动摆放的边框、「摆好了」按钮 / adjust outline, the done button */
+  --oh-accent-ink: #3b332d;      /* 「摆好了」按钮上的字 / text on the done button */
+  /* --oh-hi / --oh-hi-dark：键盘上选中、按下的高亮色，不设就用内置的 / key highlight colour, built-in when unset */
   --oh-font: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   --ohs-bg: #f6f3ef;             /* 设置页底色 / settings background */
   --ohs-card: rgba(255, 255, 255, .62);
   --ohs-ink: 40, 36, 32;         /* RGB 三个数 / RGB triplet */
-  --ohs-accent: #c07a4e;         /* 定向录制里点亮的字 / lit characters while recording */
+  --ohs-accent: #c07a4e;         /* 开关、滑块、量拇指的线、定向录制里点亮的字 / switches, sliders, thumb arc, lit characters */
+  --ohs-control: rgba(255, 255, 255, .7); /* 输入框、按钮底色 / field and button fill */
+  --ohs-on: #fff;                /* 分段按钮选中的底色 / selected segment */
   --ohs-radius: 14px;
 }
 
@@ -41,12 +45,14 @@ onehand-keyboard:not([open]) { display: none; }
 .oh-grid .l .first { background: var(--oh-first); border-radius: 8px; }
 .oh-grid .x { border: 0; padding: 12px 0 calc(env(safe-area-inset-bottom, 0px) + 10px); background: var(--oh-fn); color: var(--oh-ink); font: 15px var(--oh-font); }
 .oh-done { position: absolute; z-index: 5; left: 50%; top: 10px; transform: translateX(-50%); display: none; padding: 9px 18px; border: 0; border-radius: 16px;
-  background: var(--oh-accent); color: #3b332d; font: 600 14px var(--oh-font); }
-.oh-thumb { position: fixed; inset: 0; z-index: 2147483000; display: none; background: rgba(246, 243, 239, .97); color: rgb(40, 36, 32); font-family: var(--oh-font);
+  background: var(--oh-accent); color: var(--oh-accent-ink); font: 600 14px var(--oh-font); }
+.oh-thumb { position: fixed; inset: 0; z-index: 2147483000; display: none; background: var(--ohs-bg); color: rgb(var(--ohs-ink)); font-family: var(--oh-font);
   touch-action: none; -webkit-user-select: none; user-select: none; }
 .oh-thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.oh-thumb polyline { stroke: var(--ohs-accent); }
+.oh-thumb polyline:not(:last-child) { stroke: rgba(var(--ohs-ink), .25); } /* 上一道弧退到后面 / the earlier arc fades back */
 .oh-thumb p { position: absolute; left: 24px; right: 24px; top: calc(env(safe-area-inset-top, 0px) + 60px); font-size: 17px; line-height: 1.6; pointer-events: none; }
-.oh-thumb button { position: absolute; right: 18px; top: calc(env(safe-area-inset-top, 0px) + 14px); padding: 8px 16px; border: 0; border-radius: 14px; background: #e3dcd5; color: inherit; font: inherit; }
+.oh-thumb button { position: absolute; right: 18px; top: calc(env(safe-area-inset-top, 0px) + 14px); padding: 8px 16px; border: 0; border-radius: 14px; background: rgba(var(--ohs-ink), .08); color: inherit; font: inherit; }
 
 /* ---------- 设置页 / settings ---------- */
 onehand-settings { display: block; color: rgb(var(--ohs-ink)); font: 15px/1.4 var(--oh-font); }
@@ -72,29 +78,29 @@ onehand-settings { display: block; color: rgb(var(--ohs-ink)); font: 15px/1.4 va
 .ohs-row.list > .c { flex-direction: column; align-items: stretch; gap: 6px; }
 .ohs-seg { display: flex; flex: 1; gap: 4px; padding: 3px; border-radius: 11px; background: rgba(var(--ohs-ink), .06); }
 .ohs-seg button { flex: 1; padding: 7px 4px; border: 0; border-radius: 8px; background: none; cursor: pointer; font-size: 14px; }
-.ohs-seg button.on { background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.08); }
+.ohs-seg button.on { background: var(--ohs-on); box-shadow: 0 1px 6px rgba(0,0,0,.08); }
 .ohs-range { flex: 1; display: flex; align-items: center; gap: 10px; }
-.ohs-range input { flex: 1; min-width: 0; accent-color: #8a7f75; }
+.ohs-range input { flex: 1; min-width: 0; accent-color: var(--ohs-accent); }
 .ohs-range i { min-width: 2.6em; font-style: normal; font-size: 13px; text-align: right; color: rgba(var(--ohs-ink), .6); font-variant-numeric: tabular-nums; }
 .ohs-switch { display: flex; align-items: center; width: 100%; min-height: 40px; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; }
 .ohs-switch .t { flex: 1; font-size: 14px; }
 .ohs-switch .k { position: relative; width: 44px; height: 26px; border-radius: 13px; background: rgba(var(--ohs-ink), .18); transition: background .2s; }
 .ohs-switch .k::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .2s; }
-.ohs-switch[aria-pressed="true"] .k { background: #8fb59a; }
+.ohs-switch[aria-pressed="true"] .k { background: var(--ohs-accent); }
 .ohs-switch[aria-pressed="true"] .k::after { transform: translateX(18px); }
 .ohs-switch:disabled { opacity: .45; cursor: default; }
-.ohs-input { width: 100%; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid rgba(var(--ohs-ink), .16); border-radius: 10px; background: rgba(255,255,255,.7); box-sizing: border-box; }
+.ohs-input { width: 100%; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid rgba(var(--ohs-ink), .16); border-radius: 10px; background: var(--ohs-control); box-sizing: border-box; }
 textarea.ohs-input { height: auto; padding: 9px 12px; resize: vertical; }
 .ohs-item { display: flex; align-items: center; gap: 6px; }
 .ohs-x { flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; color: rgba(var(--ohs-ink), .45); font-size: 20px; cursor: pointer; }
-.ohs-add, .ohs-btn { align-self: flex-start; padding: 7px 14px; border: 1px solid rgba(var(--ohs-ink), .16); border-radius: 9px; background: rgba(255,255,255,.7); cursor: pointer; font-size: 14px; }
+.ohs-add, .ohs-btn { align-self: flex-start; padding: 7px 14px; border: 1px solid rgba(var(--ohs-ink), .16); border-radius: 9px; background: var(--ohs-control); cursor: pointer; font-size: 14px; }
 /* 「添加」「录一套」退到次要层级：只是一行淡字 / add buttons step back: just a faint line of text */
 .ohs .ohs-add { padding: 6px 2px; border: 0; border-radius: 6px; background: none; font-size: 13px; color: rgba(var(--ohs-ink), .32); }
 .ohs .ohs-add::before { content: "+ "; }
 .ohs-btn.danger { color: #b5483f; }
 .ohs-btn:disabled { opacity: .45; cursor: default; }
 .ohs-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.ohs-rec { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 7px 12px; border: 1px solid rgba(var(--ohs-ink), .16); border-radius: 10px; background: rgba(255,255,255,.7); text-align: left; cursor: pointer; }
+.ohs-rec { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 7px 12px; border: 1px solid rgba(var(--ohs-ink), .16); border-radius: 10px; background: var(--ohs-control); text-align: left; cursor: pointer; }
 .ohs-rec .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ohs-rec .a { font-size: 11px; letter-spacing: 1px; color: rgba(var(--ohs-ink), .45); word-break: break-all; }
 
