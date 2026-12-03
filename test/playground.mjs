@@ -21,7 +21,7 @@ try {
     assert.equal(await page.locator("onehand-keyboard").isVisible(), false);
     await page.locator("#note").click();
     await page.waitForFunction(() => document.querySelector("#kb .oh-svg text[data-t='空格']") && !document.querySelector("#kb .oh-svg text[data-t='加载词库…']"), null, { timeout: 20_000 });
-    assert.equal(await page.locator("#hide").isVisible(), true, "出现收起");
+    assert.equal(await page.locator("#theme").innerText(), scheme === "dark" ? "浅色模式" : "深色模式", "深浅色按钮跟系统");
     assert.equal(await page.locator("#note").getAttribute("inputmode"), "none");
     assert.equal(await page.evaluate(() => document.getElementById("kb").hasAttribute("dark")), scheme === "dark");
     await page.evaluate(() => { document.getElementById("kb").core.debug.cfg.pause.on = false; });
@@ -46,8 +46,19 @@ try {
     assert.equal(await page.getByRole("group", { name: "圈内 ↑" }).locator("input").first().inputValue(), "好的", "示例写进了设置");
     await shot("settings");
     await page.locator("#done").click();
-    await page.locator("#clear").click();
-    assert.equal(await page.locator("#note").inputValue(), "", "清空");
+    // 点文字上：键盘不收；点文字下面的空白：收起 / tap on the text keeps it open; tap the blank below closes it
+    await page.locator("#note").click({ position: { x: 40, y: 30 } });
+    assert.equal(await page.locator("onehand-keyboard").isVisible(), true, "点文字不收键盘");
+    await page.locator("#note").click({ position: { x: 200, y: 260 } });
+    assert.equal(await page.locator("onehand-keyboard").isVisible(), false, "点空白收起键盘");
+    // 切换深浅色并记住 / toggle the theme and remember it
+    await page.locator("#theme").click();
+    const flipped = scheme === "dark" ? "light" : "dark";
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), flipped);
+    assert.equal(await page.evaluate(() => document.getElementById("kb").hasAttribute("dark")), flipped === "dark", "键盘跟着换深浅");
+    await shot("flipped");
+    await page.reload();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), flipped, "刷新后记住");
     await context.close();
   }
   assert.deepEqual(errors, []);

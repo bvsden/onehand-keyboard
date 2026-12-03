@@ -3,60 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#f6f3ef">
+<meta name="theme-color" content="#e7edf3" id="themeColor">
+<script>
+  // 先定深浅色再画页面，免得闪一下：自己选过就用自己的，没选过跟系统 / pick the theme before first paint: saved choice, else the system
+  (() => { let t = null; try { t = localStorage.getItem("onehand-playground_theme"); } catch {}
+    document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); })();
+</script>
 <title>单手键盘 · 试一试</title>
 <style>
-  :root { --paper: #f6f3ef; --ink: #2a2622; --line: rgba(42, 38, 34, .08); --muted: rgba(42, 38, 34, .5); --btn: rgba(255, 255, 255, .7); --edge: rgba(42, 38, 34, .12); }
-  @media (prefers-color-scheme: dark) {
-    :root { --paper: #1d1d1f; --ink: #ecebe8; --line: rgba(255, 255, 255, .06); --muted: rgba(255, 255, 255, .45); --btn: rgba(255, 255, 255, .08); --edge: rgba(255, 255, 255, .14); }
-    dialog { --ohs-bg: #262628; }
-  }
+  /* 浅色「雾蓝」/ light: misty blue */
+  :root { color-scheme: light; --paper: #e7edf3; --ink: #26324a; --dot: rgba(50, 80, 120, .13); --tag: rgba(120, 155, 200, .35); --tagink: #2f4f7a;
+    --soft: #6a82a3; --rule: rgba(60, 90, 140, .3); --caret: #4a78b8; --muted: rgba(38, 50, 74, .42); --sheet: #eef2f6; --accent: #b9cde6; --accentink: #1f3a5f; }
+  /* 深色「夜读」/ dark: night reading */
+  :root[data-theme="dark"] { color-scheme: dark; --paper: #22201d; --ink: #ebe3d4; --dot: rgba(255, 240, 210, .09); --tag: rgba(214, 160, 110, .22); --tagink: #e8b98a;
+      --soft: #b09a80; --rule: rgba(235, 220, 200, .22); --caret: #e8a060; --muted: rgba(235, 227, 212, .4); --sheet: #2a2724; --accent: #e8b98a; --accentink: #2a2016; }
+  [data-theme="dark"] dialog onehand-settings, [data-theme="dark"] .ohs-sheet { --ohs-bg: #2a2724; --ohs-card: rgba(255, 255, 255, .06); --ohs-ink: 235, 227, 212; }
+  [data-theme="dark"] .ohs-seg button.on { background: rgba(255, 255, 255, .16) !important; }
+  [data-theme="dark"] :is(.ohs-input, .ohs-add, .ohs-btn, .ohs-rec) { background: rgba(255, 255, 255, .06) !important; }
   html, body { height: 100%; margin: 0; }
-  body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; background: var(--paper); color: var(--ink);
-    font: 17px/1.6 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
-  header { flex: none; display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 8px; }
-  header h1 { flex: 1; margin: 0; font-size: 16px; font-weight: 600; }
-  header a { color: var(--muted); font-size: 13px; text-decoration: none; }
-  header button { height: 34px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 17px; background: var(--btn); color: inherit; font: 14px/1 inherit; font-family: inherit; cursor: pointer; }
-  header button[hidden] { display: none; }
+  body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; color: var(--ink);
+    background: var(--paper) radial-gradient(var(--dot) 1px, transparent 1.2px) 0 0 / 22px 22px;
+    font: 17px/1.6 "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif; }
+  .ui { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  header { flex: none; padding: calc(env(safe-area-inset-top, 0px) + 18px) 24px 0; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .tag { padding: 3px 10px; background: var(--tag); transform: rotate(-1.5deg); font-size: 12px; font-weight: 600; line-height: 1.4; letter-spacing: .12em; color: var(--tagink); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .tools { flex: none; display: flex; align-items: center; gap: 13px; font-size: 14px; white-space: nowrap; }
+  .tools a, .tools button { padding: 6px 0; border: 0; background: none; color: var(--soft); font: inherit; text-decoration: none; cursor: pointer; }
+  h1 { margin: 12px 0 0; font-size: 30px; font-weight: 700; letter-spacing: .02em; line-height: 1.3; }
+  hr { flex: none; margin: 14px 24px 0; border: 0; border-top: 1.5px dashed var(--rule); }
   /* 记事本：没有输入框的样子，整页就是纸 / the notepad: the whole page is the paper */
-  #note { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; margin: 0; padding: 6px 20px 24px; border: 0; outline: none; resize: none;
-    background: transparent; color: inherit; font: inherit; line-height: 32px; caret-color: #d9822b;
-    background-image: linear-gradient(transparent 31px, var(--line) 31px); background-size: 100% 32px; background-attachment: local; background-position: 0 6px; }
+  #note { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; margin: 0; padding: 14px 24px; border: 0; outline: none; resize: none; background: transparent;
+    color: inherit; font: inherit; font-size: 19px; line-height: 34px; caret-color: var(--caret); }
   #note::placeholder { color: var(--muted); }
-  .hint { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); transform: translateX(-50%); max-width: calc(100vw - 48px); padding: 10px 16px;
-    border-radius: 14px; background: rgba(42, 38, 34, .82); color: #fff; font-size: 14px; line-height: 1.5; pointer-events: none; transition: opacity .3s; }
+  footer { flex: none; display: flex; justify-content: space-between; padding: 0 24px calc(env(safe-area-inset-bottom, 0px) + 16px); font-size: 12px; color: var(--muted); }
+  .hint { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 48px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 56px); box-sizing: border-box; padding: 10px 16px;
+    border-radius: 14px; background: var(--ink); color: var(--paper); font-size: 14px; line-height: 1.5; pointer-events: none; transition: opacity .3s; }
   .hint.gone { opacity: 0; }
   dialog { width: min(560px, 100vw); max-width: 100vw; height: min(88dvh, 900px); max-height: 100dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 22px 22px 0 0;
-    background: var(--ohs-bg, #f6f3ef); color: var(--ink); overscroll-behavior: contain; }
+    background: var(--sheet); color: var(--ink); overscroll-behavior: contain; }
   @media (min-width: 600px) { dialog { margin: auto; border-radius: 22px; } }
   dialog::backdrop { background: rgba(20, 18, 16, .4); }
   dialog .head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; background: inherit; }
   dialog .head b { font-size: 17px; font-weight: 600; }
-  dialog .head button { height: 34px; padding: 0 14px; border: 0; border-radius: 17px; background: #f2c6a0; color: #3b332d; font: 600 14px/1 inherit; font-family: inherit; cursor: pointer; }
-  dialog onehand-settings { padding: 0 14px calc(env(safe-area-inset-bottom, 0px) + 24px); }
-  @media (prefers-color-scheme: dark) {
-    dialog onehand-settings, .ohs-sheet { --ohs-bg: #262628; --ohs-card: rgba(255, 255, 255, .06); --ohs-ink: 236, 235, 232; }
-    .ohs-seg button.on { background: rgba(255, 255, 255, .16) !important; }
-    .ohs-input, .ohs-add, .ohs-btn, .ohs-rec { background: rgba(255, 255, 255, .06) !important; }
-  }
+  dialog .head button { height: 34px; padding: 0 14px; border: 0; border-radius: 17px; background: var(--accent); color: var(--accentink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  dialog onehand-settings { --ohs-bg: var(--sheet); padding: 0 14px calc(env(safe-area-inset-bottom, 0px) + 24px); }
 </style>
 </head>
 <body>
 <header>
-  <h1>单手键盘 · 试一试</h1>
-  <a href="https://github.com/bvsden/onehand-keyboard" id="repo" target="_blank" rel="noopener">源码</a>
-  <button type="button" id="clear">清空</button>
-  <button type="button" id="hide" hidden>收起</button>
-  <button type="button" id="openSettings">设置</button>
+  <div class="top ui">
+    <span class="tag">ONE-HAND KEYBOARD</span>
+    <nav class="tools">
+      <a href="https://github.com/bvsden/onehand-keyboard" id="repo" target="_blank" rel="noopener">源码</a>
+      <button type="button" id="theme">深色模式</button>
+      <button type="button" id="openSettings">设置</button>
+    </nav>
+  </div>
+  <h1 id="date">单手键盘</h1>
 </header>
+<hr>
 <!-- inputmode="none"：点了只出单手键盘，不弹系统键盘 / only our keyboard shows, never the system one -->
 <textarea id="note" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="记事本"
-  placeholder="点一下这里开始打字"></textarea>
+  placeholder="今天想写点什么？点这里，用一只手打字。"></textarea>
+<footer class="ui"><span id="count">0 字</span><span>单手键盘 · 试一试</span></footer>
 <onehand-keyboard id="kb" for="#note"></onehand-keyboard>
-<div class="hint" id="hint">点空白处打开键盘。键盘外的灰色地方是手势区：点一下、上下左右划、连续转弯试试</div>
+<div class="hint ui" id="hint">点纸面打开键盘，点空白处收起。键盘外的灰色地方是手势区：点一下、上下左右划、连续转弯试试</div>
 
-<dialog id="settings" aria-label="单手键盘设置">
+<dialog id="settings" aria-label="单手键盘设置" class="ui">
   <div class="head"><b>设置</b><button type="button" id="done">完成</button></div>
   <onehand-settings></onehand-settings>
 </dialog>
@@ -84,28 +98,57 @@
   }
 
   const kb = document.getElementById("kb"), note = document.getElementById("note"), hint = document.getElementById("hint");
-  const dialog = document.getElementById("settings"), hideBtn = document.getElementById("hide");
+  const dialog = document.getElementById("settings");
   const NOTE = KEY + "_note";
-  note.value = localStorage.getItem(NOTE) || "";
-  note.addEventListener("input", () => { localStorage.setItem(NOTE, note.value); });
+  const countEl = document.getElementById("count");
+  const count = () => { countEl.textContent = [...note.value.replace(/\s/g, "")].length + " 字"; };
+  note.value = localStorage.getItem(NOTE) || ""; count();
+  note.addEventListener("input", () => { localStorage.setItem(NOTE, note.value); count(); });
+  // 标题是今天的日期 / the title is today's date
+  const d = new Date();
+  document.getElementById("date").textContent = `${d.getMonth() + 1}月${d.getDate()}日　周${"日一二三四五六"[d.getDay()]}`;
 
-  // 点纸面就打开（必须在点击里，iPhone 才认）/ open on tap — must be inside the click for iOS
-  note.addEventListener("click", () => { if (!kb.open) kb.show(); });
-  kb.addEventListener("onehand-toggle", e => { hideBtn.hidden = !e.detail.open; if (e.detail.open) hint.classList.add("gone"); });
-  hideBtn.addEventListener("click", () => kb.hide());
-  document.getElementById("clear").addEventListener("click", () => {
-    if (!note.value || confirm("清空记事本？")) { note.value = ""; localStorage.setItem(NOTE, ""); kb.sync(); }
+  // 文字到哪里为止：用一个看不见的影子量出文字的高度 / where the text ends: measure it with an invisible mirror
+  const mirror = document.createElement("div");
+  mirror.setAttribute("aria-hidden", "true");
+  document.body.append(mirror);
+  const textBottom = () => {
+    const cs = getComputedStyle(note);
+    Object.assign(mirror.style, { position: "absolute", left: "-9999px", top: "0", visibility: "hidden", boxSizing: "border-box", width: note.clientWidth + "px",
+      padding: cs.padding, font: cs.font, lineHeight: cs.lineHeight, letterSpacing: cs.letterSpacing, whiteSpace: "pre-wrap", overflowWrap: "break-word", wordBreak: cs.wordBreak });
+    mirror.textContent = note.value + "\u200b";
+    return mirror.offsetHeight - parseFloat(cs.paddingBottom);
+  };
+
+  // 点纸面打开（必须在点击里，iPhone 才认）；开着时点文字下面的空白就收起，点在文字上照常挪光标
+  // tap the paper to open (inside the click for iOS); while open, a tap below the text closes it, a tap on the text moves the caret
+  note.addEventListener("click", e => {
+    if (!kb.open) { kb.show(); return; }
+    if (e.clientY - note.getBoundingClientRect().top + note.scrollTop > textBottom() + 6) kb.hide();
   });
+  // 页头、页脚这些空白也能收起 / the header and footer count as blank too
+  document.addEventListener("click", e => {
+    if (kb.open && !e.target.closest("#note, onehand-keyboard, .oh-thumb, .tools, dialog, .ohs-sheet")) kb.hide();
+  });
+  kb.addEventListener("onehand-toggle", e => { if (e.detail.open) hint.classList.add("gone"); });
   document.getElementById("openSettings").addEventListener("click", () => dialog.showModal());
   document.getElementById("done").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
   // 设置里点「量拇指」「拖动摆放」：先关设置 / thumb or adjust requested from settings: close the sheet first
   dialog.addEventListener("onehand-request", () => dialog.close());
 
-  // 跟着系统深浅色 / follow the system light/dark mode
-  const dark = matchMedia("(prefers-color-scheme: dark)");
-  const applyDark = () => kb.toggleAttribute("dark", dark.matches);
-  applyDark(); dark.addEventListener("change", applyDark);
+  // 深浅色：默认跟系统，点按钮切换后记住 / light or dark: follows the system until the visitor picks one
+  const THEME = KEY + "_theme", root = document.documentElement, themeBtn = document.getElementById("theme");
+  const sys = matchMedia("(prefers-color-scheme: dark)");
+  const applyTheme = t => {
+    root.dataset.theme = t;
+    kb.toggleAttribute("dark", t === "dark");
+    themeBtn.textContent = t === "dark" ? "浅色模式" : "深色模式";
+    document.getElementById("themeColor").content = t === "dark" ? "#22201d" : "#e7edf3";
+  };
+  applyTheme(localStorage.getItem(THEME) || (sys.matches ? "dark" : "light"));
+  sys.addEventListener("change", () => { if (!localStorage.getItem(THEME)) applyTheme(sys.matches ? "dark" : "light"); });
+  themeBtn.addEventListener("click", () => { const t = root.dataset.theme === "dark" ? "light" : "dark"; localStorage.setItem(THEME, t); applyTheme(t); });
 
   // 仓库地址：放到 GitHub Pages 上时自动指回仓库 / point "源码" back at the repo when served from GitHub Pages
   const m = location.hostname.match(/^([^.]+)\.github\.io$/);
