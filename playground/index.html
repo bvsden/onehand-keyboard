@@ -77,6 +77,11 @@
     cfg.rec[1] = "rdrd\t晚安啦";
     settings.save();
   }
+  // 试用页默认打开滑动输入（只做一次，之后尊重用户自己的开关）/ turn swipe typing on once; respect the user's choice after that
+  if (!localStorage.getItem(KEY + "_swipe_seeded")) {
+    settings.cfg.swipe = true; settings.save();
+    localStorage.setItem(KEY + "_swipe_seeded", "1");
+  }
 
   const kb = document.getElementById("kb"), note = document.getElementById("note"), hint = document.getElementById("hint");
   const dialog = document.getElementById("settings"), hideBtn = document.getElementById("hide");

@@ -25,6 +25,16 @@ try {
     assert.equal(await page.locator("#note").getAttribute("inputmode"), "none");
     assert.equal(await page.evaluate(() => document.getElementById("kb").hasAttribute("dark")), scheme === "dark");
     await page.evaluate(() => { document.getElementById("kb").core.debug.cfg.pause.on = false; });
+    assert.equal(await page.evaluate(() => document.getElementById("kb").core.debug.cfg.swipe), true, "试用页默认开滑动输入");
+    // 一笔划过 n-i-h-a-o / one stroke through n-i-h-a-o
+    const pts = await page.evaluate(() => { const kb = document.getElementById("kb"), r = kb.querySelector(".oh-panel").getBoundingClientRect();
+      return [..."nihao"].map(id => { const k = kb.core.debug.keys.find(x => x.id === id); return [r.left + k.x, r.top + k.y]; }); });
+    await page.mouse.move(...pts[0]); await page.mouse.down();
+    for (const p of pts.slice(1)) await page.mouse.move(...p, { steps: 12 });
+    await page.mouse.up(); await page.waitForTimeout(150);
+    // i→h 很短，nihao 和 niao 路线几乎重合，两者分数接近，只要求排在前两个 / nihao and niao paths nearly overlap; top two is enough
+    assert.ok((await page.evaluate(() => document.getElementById("kb").core.debug.comp.cands.slice(0, 2).map(c => c.w))).includes("你好"), "滑着打出你好");
+    await page.locator("#note").fill(""); await page.evaluate(() => document.getElementById("kb").sync());
     const zone = await page.evaluate(() => { const r = document.querySelector("#kb .oh-panel").getBoundingClientRect(); return [r.right - 30, r.bottom - 40]; });
     await page.mouse.move(...zone); await page.mouse.down(); await page.mouse.up(); await page.waitForTimeout(80);
     assert.match(await page.locator("#note").inputValue(), /^(在吗|你好呀)$/, "示例手势句子");
