@@ -52,6 +52,8 @@ onehand-keyboard:not([open]) { display: none; }
 onehand-settings { display: block; color: rgb(var(--ohs-ink)); font: 15px/1.4 var(--oh-font); }
 .ohs { display: flex; flex-direction: column; gap: 10px; }
 .ohs button, .ohs input, .ohs select, .ohs textarea, .ohs-sheet button, .ohs-sheet input { font: inherit; color: inherit; }
+/* iPhone 会把小于 16px 的输入框聚焦时放大页面 / iOS zooms the page when a field under 16px gets focus */
+.ohs input, .ohs select, .ohs textarea, .ohs-sheet input { font-size: 16px; }
 .ohs-notice { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--ohs-card); font-weight: 600; }
 .ohs-group { border-radius: var(--ohs-radius); background: var(--ohs-card); border: 1px solid rgba(var(--ohs-ink), .07); overflow: hidden; }
 .ohs-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 13px 16px; border: 0; background: none; cursor: pointer; text-align: left; }
@@ -62,8 +64,8 @@ onehand-settings { display: block; color: rgb(var(--ohs-ink)); font: 15px/1.4 va
 .ohs-body { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 14px; }
 .ohs-body[hidden] { display: none; }
 .ohs-row { display: flex; align-items: center; gap: 12px; min-height: 40px; }
-.ohs-row > .l { flex: 0 0 auto; min-width: 4.2em; color: rgba(var(--ohs-ink), .7); font-size: 14px; }
-.ohs-row > .l.arrow { font-size: 18px; text-align: center; }
+.ohs-row > .l { flex: 0 0 auto; min-width: 60px; color: rgba(var(--ohs-ink), .7); font-size: 14px; }
+.ohs-row > .l.arrow { font-size: 18px; line-height: 1.1; } /* 宽度用 px，字号变大也和其他行对齐 / px width keeps arrow rows aligned */
 .ohs-row > .c { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
 .ohs-row.list { align-items: flex-start; }
 .ohs-row.list > .l { padding-top: 10px; }
@@ -99,8 +101,8 @@ textarea.ohs-input { height: auto; padding: 9px 12px; resize: vertical; }
   background: var(--ohs-bg); color: rgb(var(--ohs-ink)); font: 15px/1.4 var(--oh-font); padding-bottom: calc(env(safe-area-inset-bottom, 8px) + 16px);
   box-shadow: 0 -8px 30px rgba(0,0,0,.12); animation: ohs-up .3s cubic-bezier(.3,.9,.3,1) both; }
 @keyframes ohs-up { from { transform: translateY(100%); } }
-.ohs-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 4px; font-size: 17px; font-weight: 500; }
-.ohs-close { width: 38px; height: 38px; border: 1px solid rgba(var(--ohs-ink), .12); border-radius: 50%; background: none; cursor: pointer; font-size: 16px; }
+.ohs-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 4px 18px; font-size: 17px; font-weight: 600; }
+.ohs-close { width: 38px; height: 38px; padding: 0; border: 0; background: none; color: rgba(var(--ohs-ink), .55); cursor: pointer; font-size: 16px; }
 .ohs-sheet-acts { display: flex; align-items: stretch; gap: 8px; padding: 14px 18px 4px; }
 .ohs-sheet-acts .ohs-input { flex: 1; height: 42px; line-height: 20px; }
 .ohs-sheet-acts .ohs-btn { align-self: stretch; padding: 0 18px; }

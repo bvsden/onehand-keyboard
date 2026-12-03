@@ -144,7 +144,7 @@ export class OneHandSettings extends HTMLElement {
       list.map((r, i) => h("div", { class: "ohs-item" },
         h("button", { type: "button", class: "ohs-rec", "aria-label": `${label} ${r.text}`, onclick: () => open(r) }, h("span", { class: "t", text: r.text }), h("span", { class: "a", text: arrowsOf(r.seq) })),
         h("button", { type: "button", class: "ohs-x", "aria-label": "删除这条", text: "×", onclick: () => keep(list.filter((_, n) => n !== i)) }))),
-      h("button", { type: "button", class: "ohs-add", "aria-label": `${label} 录一套`, text: "录", onclick: () => open({}) })));
+      h("button", { type: "button", class: "ohs-add", "aria-label": `${label} 录一套`, text: "录一套", onclick: () => open({}) })));
   }
 
   async #export() {

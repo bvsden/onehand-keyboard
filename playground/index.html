@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#e7edf3" id="themeColor">
 <script>
   // 先定深浅色再画页面，免得闪一下：自己选过就用自己的，没选过跟系统 / pick the theme before first paint: saved choice, else the system
@@ -47,7 +47,9 @@
   dialog .head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; background: inherit; }
   dialog .head b { font-size: 17px; font-weight: 600; }
   dialog .head button { height: 34px; padding: 0 14px; border: 0; border-radius: 17px; background: var(--accent); color: var(--accentink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-  dialog onehand-settings { --ohs-bg: var(--sheet); padding: 0 14px calc(env(safe-area-inset-bottom, 0px) + 24px); }
+  /* 设置页和定向录制面板跟着页面配色 / settings and the recorder sheet follow the page palette */
+  dialog onehand-settings, .ohs-sheet { --ohs-bg: var(--sheet); --ohs-ink: 38, 50, 74; --ohs-accent: var(--caret); }
+  dialog onehand-settings { padding: 0 14px calc(env(safe-area-inset-bottom, 0px) + 24px); }
 </style>
 </head>
 <body>

@@ -65,6 +65,7 @@ try {
   await tapRow.getByRole("button", { name: "加一条" }).click();
   await tapRow.locator("input").first().fill("在吗");
   assert.equal(await tapRow.locator("input").first().evaluate(el => el === document.activeElement), true, "打字时焦点不丢");
+  assert.ok(await set.locator("input:not([type=range]):not([type=checkbox])").evaluateAll(els => els.every(el => parseFloat(getComputedStyle(el).fontSize) >= 16)), "输入框不小于 16px，iPhone 聚焦时不放大");
   assert.equal(await dbg(() => JSON.parse(localStorage.getItem("onehand_v1")).presets[1].tap), "在吗", "存进本机");
   const range = set.getByRole("group", { name: "键宽" }).locator("input[type=range]");
   await set.locator(".ohs-head", { hasText: "大小" }).click();
