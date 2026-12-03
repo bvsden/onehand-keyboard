@@ -1,0 +1,114 @@
+/* onehand-keyboard · AGPL-3.0-or-later
+   改颜色：在宿主页面覆盖下面这些 CSS 变量。
+   Theming: override these custom properties from the host page. */
+onehand-keyboard, onehand-settings, .ohs-sheet, .oh-thumb {
+  --oh-accent: #f2c6a0;          /* 拖动摆放的边框、按钮 / adjust outline, buttons */
+  --oh-font: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ohs-bg: #f6f3ef;             /* 设置页底色 / settings background */
+  --ohs-card: rgba(255, 255, 255, .62);
+  --ohs-ink: 40, 36, 32;         /* RGB 三个数 / RGB triplet */
+  --ohs-accent: #c07a4e;         /* 定向录制里点亮的字 / lit characters while recording */
+  --ohs-radius: 14px;
+}
+
+/* ---------- 键盘 / keyboard ---------- */
+onehand-keyboard { display: block; position: relative; flex: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+onehand-keyboard:not([open]) { display: none; }
+.oh-panel { position: relative; overflow: hidden; touch-action: none; background: var(--oh-base); color: var(--oh-ink); }
+.oh-panel.oh-glass { background: rgba(24, 24, 27, .82); -webkit-backdrop-filter: blur(28px) saturate(1.7); backdrop-filter: blur(28px) saturate(1.7); }
+.oh-panel.adjust { outline: 3px solid var(--oh-accent); outline-offset: -3px; }
+.oh-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.oh-svg * { pointer-events: none; }
+.oh-trace { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.oh-tip { position: absolute; z-index: 6; top: 9px; left: 12px; display: none; align-items: center; gap: 6px; height: 24px; max-width: 190px; padding: 0 10px 0 8px;
+  border-radius: 12px; background: var(--oh-chip); color: var(--oh-chip-ink); font: 500 11.5px/24px var(--oh-font); font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden; pointer-events: none; }
+.oh-tip.on { display: flex; }
+.oh-tip.r { left: auto; right: 12px; }
+.oh-tip.off { opacity: .7; padding-right: 8px; }
+.oh-tip b { font-weight: 500; }
+.oh-tip .z { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.oh-tip .z i { font-style: normal; opacity: .4; }
+.oh-tip .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; opacity: .75; }
+.oh-tip.pick { gap: 8px; padding: 0 10px; }
+.oh-tip.pick .n { opacity: .5; }
+.oh-tip.pick .w { font-size: 14px; font-weight: 600; }
+.oh-pop { position: absolute; z-index: 3; display: none; place-items: center; width: 52px; height: 56px; margin: -82px 0 0 -26px; border-radius: 13px;
+  background: var(--oh-key); color: var(--oh-ink); box-shadow: 0 4px 16px rgba(0,0,0,.28); font: 28px var(--oh-font); pointer-events: none; }
+.oh-grid { position: absolute; inset: 0; z-index: 4; display: none; flex-direction: column; background: var(--oh-base); }
+.oh-grid .l { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; display: flex; flex-wrap: wrap; align-content: flex-start; padding: 6px 8px; }
+.oh-grid .l button { min-width: 20%; padding: 12px 16px; border: 0; border-bottom: 1px solid rgba(128,128,128,.22); background: none; color: var(--oh-ink); font: 19px var(--oh-font); }
+.oh-grid .l .first { background: var(--oh-first); border-radius: 8px; }
+.oh-grid .x { border: 0; padding: 12px 0 calc(env(safe-area-inset-bottom, 0px) + 10px); background: var(--oh-fn); color: var(--oh-ink); font: 15px var(--oh-font); }
+.oh-done { position: absolute; z-index: 5; left: 50%; top: 10px; transform: translateX(-50%); display: none; padding: 9px 18px; border: 0; border-radius: 16px;
+  background: var(--oh-accent); color: #3b332d; font: 600 14px var(--oh-font); }
+.oh-thumb { position: fixed; inset: 0; z-index: 2147483000; display: none; background: rgba(246, 243, 239, .97); color: rgb(40, 36, 32); font-family: var(--oh-font);
+  touch-action: none; -webkit-user-select: none; user-select: none; }
+.oh-thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.oh-thumb p { position: absolute; left: 24px; right: 24px; top: calc(env(safe-area-inset-top, 0px) + 60px); font-size: 17px; line-height: 1.6; pointer-events: none; }
+.oh-thumb button { position: absolute; right: 18px; top: calc(env(safe-area-inset-top, 0px) + 14px); padding: 8px 16px; border: 0; border-radius: 14px; background: #e3dcd5; color: inherit; font: inherit; }
+
+/* ---------- 设置页 / settings ---------- */
+onehand-settings { display: block; color: rgb(var(--ohs-ink)); font: 15px/1.4 var(--oh-font); }
+.ohs { display: flex; flex-direction: column; gap: 10px; }
+.ohs button, .ohs input, .ohs select, .ohs textarea, .ohs-sheet button, .ohs-sheet input { font: inherit; color: inherit; }
+.ohs-notice { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--ohs-card); font-weight: 600; }
+.ohs-group { border-radius: var(--ohs-radius); background: var(--ohs-card); border: 1px solid rgba(var(--ohs-ink), .07); overflow: hidden; }
+.ohs-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 13px 16px; border: 0; background: none; cursor: pointer; text-align: left; }
+.ohs-head .t { flex: 1; font-size: 16px; }
+.ohs-head .s { color: rgba(var(--ohs-ink), .5); font-size: 13px; }
+.ohs-head .c { display: inline-block; color: rgba(var(--ohs-ink), .45); transition: transform .2s; }
+.ohs-group.open .ohs-head .c { transform: rotate(90deg); }
+.ohs-body { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 14px; }
+.ohs-body[hidden] { display: none; }
+.ohs-row { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+.ohs-row > .l { flex: 0 0 auto; min-width: 4.2em; color: rgba(var(--ohs-ink), .7); font-size: 14px; }
+.ohs-row > .l.arrow { font-size: 18px; text-align: center; }
+.ohs-row > .c { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.ohs-row.list { align-items: flex-start; }
+.ohs-row.list > .l { padding-top: 10px; }
+.ohs-row.list > .c { flex-direction: column; align-items: stretch; gap: 6px; }
+.ohs-seg { display: flex; flex: 1; gap: 4px; padding: 3px; border-radius: 11px; background: rgba(var(--ohs-ink), .06); }
+.ohs-seg button { flex: 1; padding: 7px 4px; border: 0; border-radius: 8px; background: none; cursor: pointer; font-size: 14px; }
+.ohs-seg button.on { background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.08); }
+.ohs-range { flex: 1; display: flex; align-items: center; gap: 10px; }
+.ohs-range input { flex: 1; min-width: 0; accent-color: #8a7f75; }
+.ohs-range i { min-width: 2.6em; font-style: normal; font-size: 13px; text-align: right; color: rgba(var(--ohs-ink), .6); font-variant-numeric: tabular-nums; }
+.ohs-switch { display: flex; align-items: center; width: 100%; min-height: 40px; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; }
+.ohs-switch .t { flex: 1; font-size: 14px; }
+.ohs-switch .k { position: relative; width: 44px; height: 26px; border-radius: 13px; background: rgba(var(--ohs-ink), .18); transition: background .2s; }
+.ohs-switch .k::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .2s; }
+.ohs-switch[aria-pressed="true"] .k { background: #8fb59a; }
+.ohs-switch[aria-pressed="true"] .k::after { transform: translateX(18px); }
+.ohs-switch:disabled { opacity: .45; cursor: default; }
+.ohs-input { width: 100%; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid rgba(var(--ohs-ink), .16); border-radius: 10px; background: rgba(255,255,255,.7); box-sizing: border-box; }
+textarea.ohs-input { height: auto; padding: 9px 12px; resize: vertical; }
+.ohs-item { display: flex; align-items: center; gap: 6px; }
+.ohs-x { flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; color: rgba(var(--ohs-ink), .45); font-size: 20px; cursor: pointer; }
+.ohs-add, .ohs-btn { align-self: flex-start; padding: 7px 14px; border: 1px solid rgba(var(--ohs-ink), .16); border-radius: 9px; background: rgba(255,255,255,.7); cursor: pointer; font-size: 14px; }
+.ohs-btn.danger { color: #b5483f; }
+.ohs-btn:disabled { opacity: .45; cursor: default; }
+.ohs-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ohs-rec { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 7px 12px; border: 1px solid rgba(var(--ohs-ink), .16); border-radius: 10px; background: rgba(255,255,255,.7); text-align: left; cursor: pointer; }
+.ohs-rec .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ohs-rec .a { font-size: 11px; letter-spacing: 1px; color: rgba(var(--ohs-ink), .45); word-break: break-all; }
+
+/* 定向录制面板 / directed-turn recorder sheet */
+.ohs-scrim { position: fixed; inset: 0; z-index: 2147482000; background: rgba(40, 36, 32, .34); }
+.ohs-sheet { position: fixed; z-index: 2147482001; left: 0; right: 0; bottom: 0; max-width: 520px; margin: 0 auto; border-radius: 24px 24px 0 0;
+  background: var(--ohs-bg); color: rgb(var(--ohs-ink)); font: 15px/1.4 var(--oh-font); padding-bottom: calc(env(safe-area-inset-bottom, 8px) + 16px);
+  box-shadow: 0 -8px 30px rgba(0,0,0,.12); animation: ohs-up .3s cubic-bezier(.3,.9,.3,1) both; }
+@keyframes ohs-up { from { transform: translateY(100%); } }
+.ohs-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 4px; font-size: 17px; font-weight: 500; }
+.ohs-close { width: 38px; height: 38px; border: 1px solid rgba(var(--ohs-ink), .12); border-radius: 50%; background: none; cursor: pointer; font-size: 16px; }
+.ohs-sheet-acts { display: flex; align-items: stretch; gap: 8px; padding: 14px 18px 4px; }
+.ohs-sheet-acts .ohs-input { flex: 1; height: 42px; line-height: 20px; }
+.ohs-sheet-acts .ohs-btn { align-self: stretch; padding: 0 18px; }
+.ohs-sent { text-align: left; cursor: text; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ohs-sent .on { color: var(--ohs-accent); }
+.ohs-pad { position: relative; height: min(56dvh, 460px); margin: 10px 18px 0; border-radius: 18px; border: 1px solid rgba(var(--ohs-ink), .07);
+  background: rgba(var(--ohs-ink), .07); touch-action: none; overflow: hidden; }
+.ohs-pad svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+.ohs-pad svg > polyline { fill: none; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+.ohs-pad b { position: absolute; left: 10px; top: 8px; font-size: 17px; letter-spacing: 2px; font-weight: 500; color: rgba(var(--ohs-ink), .65); pointer-events: none; }
+.ohs-pad b.warn { color: #c0564f; } /* 开头来回折返，容易和连续转弯撞 / starts with a reversal: may clash with random turns */

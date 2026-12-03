@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#f6f3ef">
+<title>单手键盘 · 试一试</title>
+<style>
+  :root { --paper: #f6f3ef; --ink: #2a2622; --line: rgba(42, 38, 34, .08); --muted: rgba(42, 38, 34, .5); --btn: rgba(255, 255, 255, .7); --edge: rgba(42, 38, 34, .12); }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #1d1d1f; --ink: #ecebe8; --line: rgba(255, 255, 255, .06); --muted: rgba(255, 255, 255, .45); --btn: rgba(255, 255, 255, .08); --edge: rgba(255, 255, 255, .14); }
+    dialog { --ohs-bg: #262628; }
+  }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; background: var(--paper); color: var(--ink);
+    font: 17px/1.6 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  header { flex: none; display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 8px; }
+  header h1 { flex: 1; margin: 0; font-size: 16px; font-weight: 600; }
+  header a { color: var(--muted); font-size: 13px; text-decoration: none; }
+  header button { height: 34px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 17px; background: var(--btn); color: inherit; font: 14px/1 inherit; font-family: inherit; cursor: pointer; }
+  header button[hidden] { display: none; }
+  /* 记事本：没有输入框的样子，整页就是纸 / the notepad: the whole page is the paper */
+  #note { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; margin: 0; padding: 6px 20px 24px; border: 0; outline: none; resize: none;
+    background: transparent; color: inherit; font: inherit; line-height: 32px; caret-color: #d9822b;
+    background-image: linear-gradient(transparent 31px, var(--line) 31px); background-size: 100% 32px; background-attachment: local; background-position: 0 6px; }
+  #note::placeholder { color: var(--muted); }
+  .hint { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); transform: translateX(-50%); max-width: calc(100vw - 48px); padding: 10px 16px;
+    border-radius: 14px; background: rgba(42, 38, 34, .82); color: #fff; font-size: 14px; line-height: 1.5; pointer-events: none; transition: opacity .3s; }
+  .hint.gone { opacity: 0; }
+  dialog { width: min(560px, 100vw); max-width: 100vw; height: min(88dvh, 900px); max-height: 100dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 22px 22px 0 0;
+    background: var(--ohs-bg, #f6f3ef); color: var(--ink); overscroll-behavior: contain; }
+  @media (min-width: 600px) { dialog { margin: auto; border-radius: 22px; } }
+  dialog::backdrop { background: rgba(20, 18, 16, .4); }
+  dialog .head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; background: inherit; }
+  dialog .head b { font-size: 17px; font-weight: 600; }
+  dialog .head button { height: 34px; padding: 0 14px; border: 0; border-radius: 17px; background: #f2c6a0; color: #3b332d; font: 600 14px/1 inherit; font-family: inherit; cursor: pointer; }
+  dialog onehand-settings { padding: 0 14px calc(env(safe-area-inset-bottom, 0px) + 24px); }
+  @media (prefers-color-scheme: dark) {
+    dialog onehand-settings, .ohs-sheet { --ohs-bg: #262628; --ohs-card: rgba(255, 255, 255, .06); --ohs-ink: 236, 235, 232; }
+    .ohs-seg button.on { background: rgba(255, 255, 255, .16) !important; }
+    .ohs-input, .ohs-add, .ohs-btn, .ohs-rec { background: rgba(255, 255, 255, .06) !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>单手键盘 · 试一试</h1>
+  <a href="https://github.com/bvsden/onehand-keyboard" id="repo" target="_blank" rel="noopener">源码</a>
+  <button type="button" id="clear">清空</button>
+  <button type="button" id="hide" hidden>收起</button>
+  <button type="button" id="openSettings">设置</button>
+</header>
+<!-- inputmode="none"：点了只出单手键盘，不弹系统键盘 / only our keyboard shows, never the system one -->
+<textarea id="note" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="记事本"
+  placeholder="点一下这里开始打字"></textarea>
+<onehand-keyboard id="kb" for="#note"></onehand-keyboard>
+<div class="hint" id="hint">点空白处打开键盘。键盘外的灰色地方是手势区：点一下、上下左右划、连续转弯试试</div>
+
+<dialog id="settings" aria-label="单手键盘设置">
+  <div class="head"><b>设置</b><button type="button" id="done">完成</button></div>
+  <onehand-settings></onehand-settings>
+</dialog>
+
+<script type="module">
+  import { setup, settings } from "../src/index.js";
+
+  // 和接入方用不同的存储键，免得在同一个域名下互相覆盖 / own storage key so it never clashes with an embedding app
+  const KEY = "onehand-playground";
+  const firstVisit = !localStorage.getItem(KEY + "_v1");
+  setup({ storageKey: KEY });
+
+  // 第一次来先放几句示例，手势区马上能试 / seed example phrases so gestures work right away
+  if (firstVisit) {
+    const cfg = settings.cfg;
+    Object.assign(cfg.presets[1], { tap: "在吗\n你好呀", up: "好的", down: "晚安", left: "哈哈哈", right: "我也是", zig: "今天天气真好，出去走走吧" });
+    Object.assign(cfg.presets[2], { tap: "嗯嗯", up: "好呀好呀", down: "等我一下", left: "不要", right: "谢谢你", zig: "一边转弯一边一个字一个字地出来" });
+    cfg.rec[1] = "rdrd\t晚安啦";
+    settings.save();
+  }
+
+  const kb = document.getElementById("kb"), note = document.getElementById("note"), hint = document.getElementById("hint");
+  const dialog = document.getElementById("settings"), hideBtn = document.getElementById("hide");
+  const NOTE = KEY + "_note";
+  note.value = localStorage.getItem(NOTE) || "";
+  note.addEventListener("input", () => { localStorage.setItem(NOTE, note.value); });
+
+  // 点纸面就打开（必须在点击里，iPhone 才认）/ open on tap — must be inside the click for iOS
+  note.addEventListener("click", () => { if (!kb.open) kb.show(); });
+  kb.addEventListener("onehand-toggle", e => { hideBtn.hidden = !e.detail.open; if (e.detail.open) hint.classList.add("gone"); });
+  hideBtn.addEventListener("click", () => kb.hide());
+  document.getElementById("clear").addEventListener("click", () => {
+    if (!note.value || confirm("清空记事本？")) { note.value = ""; localStorage.setItem(NOTE, ""); kb.sync(); }
+  });
+  document.getElementById("openSettings").addEventListener("click", () => dialog.showModal());
+  document.getElementById("done").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+  // 设置里点「量拇指」「拖动摆放」：先关设置 / thumb or adjust requested from settings: close the sheet first
+  dialog.addEventListener("onehand-request", () => dialog.close());
+
+  // 跟着系统深浅色 / follow the system light/dark mode
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+  const applyDark = () => kb.toggleAttribute("dark", dark.matches);
+  applyDark(); dark.addEventListener("change", applyDark);
+
+  // 仓库地址：放到 GitHub Pages 上时自动指回仓库 / point "源码" back at the repo when served from GitHub Pages
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+  if (m) document.getElementById("repo").href = `https://github.com/${m[1]}/${location.pathname.split("/")[1] || ""}`;
+  setTimeout(() => hint.classList.add("gone"), 9000);
+</script>
+</body>
+</html>

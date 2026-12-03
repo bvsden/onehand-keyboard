@@ -1,0 +1,31 @@
+{
+  "name": "onehand-keyboard",
+  "version": "0.1.0",
+  "description": "单手拼音键盘 + 手势短句，Web Component，任何前端一行接入 / One-hand pinyin keyboard with gesture phrases as a framework-free Web Component",
+  "license": "AGPL-3.0-or-later",
+  "repository": { "type": "git", "url": "git+https://github.com/bvsden/onehand-keyboard.git" },
+  "homepage": "https://bvsden.github.io/onehand-keyboard/",
+  "bugs": "https://github.com/bvsden/onehand-keyboard/issues",
+  "type": "module",
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./style.css": "./src/style.css",
+    "./dict/dict-v1.txt": "./dict/dict-v1.txt",
+    "./package.json": "./package.json"
+  },
+  "files": ["src", "dist", "dict/dict-v1.txt", "licenses", "LICENSE", "NOTICE.md", "README.md"],
+  "sideEffects": ["./src/index.js", "./dist/*"],
+  "keywords": ["keyboard", "ime", "pinyin", "chinese", "one-hand", "web-component", "custom-element", "mobile", "gesture"],
+  "scripts": {
+    "style": "node tools/gen-style.mjs",
+    "build": "node tools/gen-style.mjs && node tools/build.mjs",
+    "serve": "node tools/serve.mjs",
+    "test": "node tools/gen-style.mjs --check && node test/browser.mjs && node test/playground.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.21.5",
+    "playwright": "^1.55.0"
+  }
+}
